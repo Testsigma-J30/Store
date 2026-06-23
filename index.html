@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Column Number Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 900px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f5f5f5;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            font-weight: bold;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Store Column Number in Runtime Variable</h2>
+
+<p>
+    Requirement:
+    <br>
+    <strong>
+        Store the column number in the table #{ui-identifier}
+        which contains the text ${test-data1}
+        in ANY row into the variable ${test-data2}
+    </strong>
+</p>
+
+<!-- ui-identifier = employeeTable -->
+<table id="employeeTable">
+    <thead>
+        <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Location</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>101</td>
+            <td>John</td>
+            <td>QA</td>
+            <td>Bangalore</td>
+            <td>Active</td>
+        </tr>
+
+        <tr>
+            <td>102</td>
+            <td>Mary</td>
+            <td>Development</td>
+            <td>Tokyo</td>
+            <td>Inactive</td>
+        </tr>
+
+        <tr>
+            <td>103</td>
+            <td>David</td>
+            <td>Support</td>
+            <td>London</td>
+            <td>Active</td>
+        </tr>
+
+        <tr>
+            <td>104</td>
+            <td>Sarah</td>
+            <td>DevOps</td>
+            <td>New York</td>
+            <td>Pending</td>
+        </tr>
+    </tbody>
+</table>
+
+<div id="result">
+    Runtime variable not set.
+</div>
+
+<script>
+
+    /*
+        Runtime Variable
+        ${test-data2}
+    */
+    let runtimeVariable = null;
+
+    /*
+        Example:
+        storeColumnNumber(
+            "employeeTable",
+            "Development"
+        );
+
+        Returns:
+        3
+    */
+
+    function storeColumnNumber(
+        tableId,
+        searchText
+    ) {
+
+        const table =
+            document.getElementById(tableId);
+
+        const rows =
+            table.querySelectorAll("tbody tr");
+
+        document
+            .querySelectorAll(".highlight")
+            .forEach(cell =>
+                cell.classList.remove("highlight")
+            );
+
+        for (let rowIndex = 0;
+             rowIndex < rows.length;
+             rowIndex++) {
+
+            const cells =
+                rows[rowIndex].cells;
+
+            for (let columnIndex = 0;
+                 columnIndex < cells.length;
+                 columnIndex++) {
+
+                const cellText =
+                    cells[columnIndex]
+                        .textContent
+                        .trim();
+
+                if (cellText === searchText) {
+
+                    runtimeVariable =
+                        columnIndex + 1;
+
+                    cells[columnIndex]
+                        .classList.add("highlight");
+
+                    window.testData2 =
+                        runtimeVariable;
+
+                    document
+                        .getElementById("result")
+                        .innerHTML =
+                        `
+                        Text Found: <b>${searchText}</b><br>
+                        Column Number Stored: <b>${runtimeVariable}</b><br>
+                        Runtime Variable: <b>window.testData2</b>
+                        `;
+
+                    return runtimeVariable;
+                }
+            }
+        }
+
+        document
+            .getElementById("result")
+            .textContent =
+            `Text '${searchText}' not found`;
+
+        return -1;
+    }
+
+    // Demo execution
+    // storeColumnNumber("employeeTable", "Development");
+
+</script>
+
+</body>
+</html>
